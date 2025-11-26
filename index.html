@@ -1,0 +1,1143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BARAKA CAKE - Premium 3D Animated Cakes</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=Pacifico&display=swap" rel="stylesheet">
+    
+    <!-- Font Awesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Three.js for 3D animations -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    
+    <!-- GSAP for animations -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+    
+    <!-- Custom Styles -->
+    <style>
+        :root {
+            --primary-pink: #ffd6e0;
+            --cream: #fff8f0;
+            --dark-pink: #ff9eb1;
+            --accent: #ff7a93;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, var(--cream) 0%, var(--primary-pink) 100%);
+            color: #333;
+            overflow-x: hidden;
+        }
+        
+        .logo {
+            font-family: 'Pacifico', cursive;
+            color: var(--accent);
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.1);
+        }
+        
+        .btn-primary {
+            background: linear-gradient(45deg, var(--dark-pink), var(--accent));
+            color: white;
+            padding: 12px 24px;
+            border-radius: 50px;
+            font-weight: 600;
+            box-shadow: 0 4px 15px rgba(255, 122, 147, 0.3);
+            transition: all 0.3s ease;
+            border: none;
+            cursor: pointer;
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 20px rgba(255, 122, 147, 0.4);
+        }
+        
+        .card {
+            background: rgba(255, 255, 255, 0.7);
+            backdrop-filter: blur(10px);
+            border-radius: 15px;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+            transition: all 0.3s ease;
+            overflow: hidden;
+        }
+        
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 25px rgba(0,0,0,0.15);
+        }
+        
+        .section {
+            min-height: 100vh;
+            padding: 80px 0;
+            position: relative;
+        }
+        
+        .hero-section {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            position: relative;
+        }
+        
+        #canvas-container {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+        }
+        
+        .floating-image {
+            position: absolute;
+            animation: float 6s ease-in-out infinite;
+            z-index: 1;
+        }
+        
+        @keyframes float {
+            0% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(-20px) rotate(5deg); }
+            100% { transform: translateY(0px) rotate(0deg); }
+        }
+        
+        .rotating-image {
+            position: absolute;
+            animation: rotate 15s linear infinite;
+            z-index: 1;
+        }
+        
+        @keyframes rotate {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .bangla-font {
+            font-family: 'Nikosh', 'SolaimanLipi', sans-serif;
+        }
+        
+        .nav-link {
+            position: relative;
+            color: #333;
+            font-weight: 500;
+            transition: color 0.3s ease;
+        }
+        
+        .nav-link:after {
+            content: '';
+            position: absolute;
+            bottom: -5px;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: var(--accent);
+            transition: width 0.3s ease;
+        }
+        
+        .nav-link:hover:after {
+            width: 100%;
+        }
+        
+        .nav-link:hover {
+            color: var(--accent);
+        }
+        
+        .gallery-item {
+            position: relative;
+            overflow: hidden;
+            border-radius: 15px;
+            cursor: pointer;
+        }
+        
+        .gallery-item img {
+            transition: transform 0.5s ease;
+        }
+        
+        .gallery-item:hover img {
+            transform: scale(1.1);
+        }
+        
+        .gallery-overlay {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: linear-gradient(to top, rgba(0,0,0,0.7), transparent);
+            color: white;
+            padding: 20px;
+            transform: translateY(100%);
+            transition: transform 0.3s ease;
+        }
+        
+        .gallery-item:hover .gallery-overlay {
+            transform: translateY(0);
+        }
+        
+        .form-input {
+            width: 100%;
+            padding: 12px 15px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            font-family: 'Poppins', sans-serif;
+            transition: all 0.3s ease;
+        }
+        
+        .form-input:focus {
+            outline: none;
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px rgba(255, 122, 147, 0.1);
+        }
+        
+        .note-card {
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+            transition: all 0.3s ease;
+        }
+        
+        .note-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+        }
+        
+        .note-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            cursor: pointer;
+        }
+        
+        .note-content {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.3s ease;
+        }
+        
+        .note-content.expanded {
+            max-height: 500px;
+            margin-top: 15px;
+        }
+        
+        .loader {
+            border: 5px solid #f3f3f3;
+            border-top: 5px solid var(--accent);
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            animation: spin 1s linear infinite;
+            margin: 20px auto;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 15px 20px;
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            transform: translateX(150%);
+            transition: transform 0.3s ease;
+            z-index: 1000;
+        }
+        
+        .notification.show {
+            transform: translateX(0);
+        }
+        
+        .particles {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            z-index: -1;
+        }
+        
+        .particle {
+            position: absolute;
+            background: rgba(255, 255, 255, 0.5);
+            border-radius: 50%;
+            animation: float-up 10s linear infinite;
+        }
+        
+        @keyframes float-up {
+            0% {
+                transform: translateY(100vh) rotate(0deg);
+                opacity: 0;
+            }
+            10% {
+                opacity: 1;
+            }
+            90% {
+                opacity: 1;
+            }
+            100% {
+                transform: translateY(-100vh) rotate(360deg);
+                opacity: 0;
+            }
+        }
+        
+        .price-display {
+            font-size: 24px;
+            font-weight: 600;
+            color: var(--accent);
+            margin: 15px 0;
+        }
+        
+        .customization-option {
+            margin-bottom: 15px;
+        }
+        
+        .customization-option label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 500;
+        }
+        
+        .color-options {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .color-option {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            cursor: pointer;
+            border: 3px solid transparent;
+            transition: all 0.3s ease;
+        }
+        
+        .color-option:hover {
+            transform: scale(1.1);
+        }
+        
+        .color-option.selected {
+            border-color: #333;
+        }
+        
+        .topping-option {
+            display: inline-block;
+            padding: 8px 15px;
+            margin: 5px;
+            background: white;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 1px solid #ddd;
+        }
+        
+        .topping-option:hover {
+            background: var(--primary-pink);
+        }
+        
+        .topping-option.selected {
+            background: var(--accent);
+            color: white;
+        }
+        
+        .size-option {
+            display: inline-block;
+            padding: 10px 20px;
+            margin: 5px;
+            background: white;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 1px solid #ddd;
+        }
+        
+        .size-option:hover {
+            background: var(--primary-pink);
+        }
+        
+        .size-option.selected {
+            background: var(--accent);
+            color: white;
+        }
+        
+        @media (max-width: 768px) {
+            .section {
+                padding: 60px 0;
+            }
+            
+            .hero-section {
+                padding: 20px;
+            }
+            
+            .floating-image {
+                width: 60px;
+                height: 60px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="fixed top-0 left-0 right-0 bg-white bg-opacity-90 backdrop-filter backdrop-blur-lg z-50 shadow-sm">
+        <div class="container mx-auto px-6 py-4 flex justify-between items-center">
+            <div class="logo text-2xl font-bold">BARAKA CAKE</div>
+            <div class="hidden md:flex space-x-8">
+                <a href="#home" class="nav-link">Home</a>
+                <a href="#gallery" class="nav-link">Gallery</a>
+                <a href="#notes" class="nav-link">Cake Notes</a>
+                <a href="#about" class="nav-link">About</a>
+                <a href="#order" class="nav-link">Order Now</a>
+            </div>
+            <button id="mobile-menu-btn" class="md:hidden">
+                <i class="fas fa-bars text-xl"></i>
+            </button>
+        </div>
+        
+        <!-- Mobile Menu -->
+        <div id="mobile-menu" class="hidden md:hidden bg-white bg-opacity-95 backdrop-filter backdrop-blur-lg">
+            <div class="px-6 py-4 space-y-3">
+                <a href="#home" class="block nav-link">Home</a>
+                <a href="#gallery" class="block nav-link">Gallery</a>
+                <a href="#notes" class="block nav-link">Cake Notes</a>
+                <a href="#about" class="block nav-link">About</a>
+                <a href="#order" class="block nav-link">Order Now</a>
+            </div>
+        </div>
+    </nav>
+    
+    <!-- Notification -->
+    <div id="notification" class="notification">
+        <div class="flex items-center">
+            <i class="fas fa-check-circle text-green-500 mr-3"></i>
+            <div>
+                <p class="font-semibold">Success!</p>
+                <p class="text-sm">Redirecting to Telegram...</p>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Home Section -->
+    <section id="home" class="hero-section section">
+        <div id="canvas-container"></div>
+        
+        <!-- Custom Animated Images -->
+        <img src="https://picsum.photos/seed/cake1/100/100.jpg" alt="Decorative Element" class="floating-image" style="top: 20%; left: 10%;">
+        <img src="https://picsum.photos/seed/cake2/80/80.jpg" alt="Decorative Element" class="rotating-image" style="top: 70%; right: 15%;">
+        <img src="https://picsum.photos/seed/cake3/120/120.jpg" alt="Decorative Element" class="floating-image" style="bottom: 20%; left: 20%;">
+        
+        <div class="container mx-auto px-6 text-center relative z-10">
+            <h1 class="text-5xl md:text-7xl font-bold mb-6 logo">BARAKA CAKE</h1>
+            <p class="text-xl md:text-2xl mb-8 max-w-2xl mx-auto">Owner Sayed Binte Sowaiba</p>
+            <button class="btn-primary text-lg" onclick="scrollToSection('order')">Order Now</button>
+        </div>
+        
+        <!-- Popular Cakes Showcase -->
+        <div class="container mx-auto px-6 mt-20">
+            <h2 class="text-3xl font-bold text-center mb-10">Popular Cakes</h2>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                <div class="card p-6 text-center">
+                    <div class="h-48 mb-4 bg-white rounded-lg flex items-center justify-center">
+                        <i class="fas fa-birthday-cake text-6xl text-pink-400"></i>
+                    </div>
+                    <h3 class="text-xl font-semibold mb-2">Birthday Special</h3>
+                    <p class="mb-4">Delicious birthday cake with fresh cream</p>
+                    <button class="btn-primary" onclick="scrollToSection('order')">Order Now</button>
+                </div>
+                
+                <div class="card p-6 text-center">
+                    <div class="h-48 mb-4 bg-white rounded-lg flex items-center justify-center">
+                        <i class="fas fa-heart text-6xl text-pink-400"></i>
+                    </div>
+                    <h3 class="text-xl font-semibold mb-2">Anniversary Cake</h3>
+                    <p class="mb-4">Celebrate your special day with our romantic cake</p>
+                    <button class="btn-primary" onclick="scrollToSection('order')">Order Now</button>
+                </div>
+                
+                <div class="card p-6 text-center">
+                    <div class="h-48 mb-4 bg-white rounded-lg flex items-center justify-center">
+                        <i class="fas fa-star text-6xl text-pink-400"></i>
+                    </div>
+                    <h3 class="text-xl font-semibold mb-2">Premium Chocolate</h3>
+                    <p class="mb-4">Rich chocolate cake with premium ingredients</p>
+                    <button class="btn-primary" onclick="scrollToSection('order')">Order Now</button>
+                </div>
+            </div>
+        </div>
+    </section>
+    
+    <!-- Gallery Section -->
+    <section id="gallery" class="section">
+        <div class="container mx-auto px-6">
+            <h2 class="text-4xl font-bold text-center mb-12">Our Cake Gallery</h2>
+            
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                <div class="gallery-item" onclick="openCakeDetails('Chocolate Delight')">
+                    <img src="https://picsum.photos/seed/chocolate/400/300.jpg" alt="Chocolate Cake" class="w-full h-64 object-cover">
+                    <div class="gallery-overlay">
+                        <h3 class="text-xl font-semibold mb-2">Chocolate Delight</h3>
+                        <p>Rich chocolate cake with smooth frosting</p>
+                    </div>
+                </div>
+                
+                <div class="gallery-item" onclick="openCakeDetails('Strawberry Dream')">
+                    <img src="https://picsum.photos/seed/strawberry/400/300.jpg" alt="Strawberry Cake" class="w-full h-64 object-cover">
+                    <div class="gallery-overlay">
+                        <h3 class="text-xl font-semibold mb-2">Strawberry Dream</h3>
+                        <p>Fresh strawberries with creamy vanilla frosting</p>
+                    </div>
+                </div>
+                
+                <div class="gallery-item" onclick="openCakeDetails('Vanilla Bliss')">
+                    <img src="https://picsum.photos/seed/vanilla/400/300.jpg" alt="Vanilla Cake" class="w-full h-64 object-cover">
+                    <div class="gallery-overlay">
+                        <h3 class="text-xl font-semibold mb-2">Vanilla Bliss</h3>
+                        <p>Classic vanilla with buttercream frosting</p>
+                    </div>
+                </div>
+                
+                <div class="gallery-item" onclick="openCakeDetails('Red Velvet')">
+                    <img src="https://picsum.photos/seed/redvelvet/400/300.jpg" alt="Red Velvet Cake" class="w-full h-64 object-cover">
+                    <div class="gallery-overlay">
+                        <h3 class="text-xl font-semibold mb-2">Red Velvet</h3>
+                        <p>Luxurious red velvet with cream cheese frosting</p>
+                    </div>
+                </div>
+                
+                <div class="gallery-item" onclick="openCakeDetails('Fruit Paradise')">
+                    <img src="https://picsum.photos/seed/fruit/400/300.jpg" alt="Fruit Cake" class="w-full h-64 object-cover">
+                    <div class="gallery-overlay">
+                        <h3 class="text-xl font-semibold mb-2">Fruit Paradise</h3>
+                        <p>Fresh seasonal fruits on a light sponge base</p>
+                    </div>
+                </div>
+                
+                <div class="gallery-item" onclick="openCakeDetails('Caramel Crunch')">
+                    <img src="https://picsum.photos/seed/caramel/400/300.jpg" alt="Caramel Cake" class="w-full h-64 object-cover">
+                    <div class="gallery-overlay">
+                        <h3 class="text-xl font-semibold mb-2">Caramel Crunch</h3>
+                        <p>Sweet caramel with crunchy toppings</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+    
+    <!-- Cake Details Modal -->
+    <div id="cake-details-modal" class="fixed inset-0 bg-black bg-opacity-50 z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-4xl w-full max-h-[90vh] overflow-y-auto">
+            <div class="p-6">
+                <div class="flex justify-between items-center mb-4">
+                    <h2 id="cake-name" class="text-3xl font-bold">Cake Name</h2>
+                    <button onclick="closeCakeDetails()" class="text-gray-500 hover:text-gray-700">
+                        <i class="fas fa-times text-2xl"></i>
+                    </button>
+                </div>
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div>
+                        <div class="h-64 bg-gray-100 rounded-lg flex items-center justify-center mb-4">
+                            <i class="fas fa-birthday-cake text-6xl text-pink-400"></i>
+                        </div>
+                        
+                        <!-- Custom Image Animation -->
+                        <div class="relative h-32 bg-gray-100 rounded-lg overflow-hidden">
+                            <img src="https://picsum.photos/seed/customcake/300/200.jpg" alt="Cake Detail" class="w-full h-full object-cover">
+                            <div class="absolute inset-0 flex items-center justify-center">
+                                <div class="bg-white bg-opacity-80 rounded-full p-4 floating-image">
+                                    <i class="fas fa-star text-yellow-500 text-2xl"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div>
+                        <div class="price-display">৳ 1200</div>
+                        
+                        <div class="customization-option">
+                            <label>Size</label>
+                            <div>
+                                <span class="size-option" data-price="800" onclick="selectSize(this)">Small (6")</span>
+                                <span class="size-option selected" data-price="1200" onclick="selectSize(this)">Medium (8")</span>
+                                <span class="size-option" data-price="1800" onclick="selectSize(this)">Large (10")</span>
+                            </div>
+                        </div>
+                        
+                        <div class="customization-option">
+                            <label>Frosting Color</label>
+                            <div class="color-options">
+                                <div class="color-option selected" style="background-color: #FFC0CB;" onclick="selectColor(this)"></div>
+                                <div class="color-option" style="background-color: #FFFFFF;" onclick="selectColor(this)"></div>
+                                <div class="color-option" style="background-color: #8B4513;" onclick="selectColor(this)"></div>
+                                <div class="color-option" style="background-color: #FFD700;" onclick="selectColor(this)"></div>
+                                <div class="color-option" style="background-color: #FF69B4;" onclick="selectColor(this)"></div>
+                            </div>
+                        </div>
+                        
+                        <div class="customization-option">
+                            <label>Toppings</label>
+                            <div>
+                                <span class="topping-option" onclick="toggleTopping(this)">Chocolate Chips</span>
+                                <span class="topping-option" onclick="toggleTopping(this)">Fresh Fruits</span>
+                                <span class="topping-option" onclick="toggleTopping(this)">Nuts</span>
+                                <span class="topping-option" onclick="toggleTopping(this)">Sprinkles</span>
+                                <span class="topping-option" onclick="toggleTopping(this)">Caramel Drizzle</span>
+                            </div>
+                        </div>
+                        
+                        <div class="customization-option">
+                            <label>Cake Message</label>
+                            <input type="text" class="form-input" placeholder="Enter your message here...">
+                        </div>
+                        
+                        <button class="btn-primary w-full" onclick="scrollToSection('order'); closeCakeDetails();">Order This Cake</button>
+                    </div>
+                </div>
+                
+                <div class="mt-6">
+                    <h3 class="text-xl font-semibold mb-3">Cake Information</h3>
+                    <div class="bg-gray-50 rounded-lg p-4">
+                        <div class="mb-3">
+                            <h4 class="font-semibold mb-1">Ingredients:</h4>
+                            <p>Flour, Sugar, Eggs, Butter, Milk, Vanilla Extract, Food Coloring</p>
+                        </div>
+                        <div class="mb-3">
+                            <h4 class="font-semibold mb-1">Decorating Tips:</h4>
+                            <p>Store in a cool, dry place. Best consumed within 2-3 days.</p>
+                        </div>
+                        <div>
+                            <h4 class="font-semibold mb-1">Cake History:</h4>
+                            <p>This cake has been a customer favorite for years, perfect for celebrations and special occasions.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Notes/Information Section -->
+    <section id="notes" class="section">
+        <div class="container mx-auto px-6">
+            <h2 class="text-4xl font-bold text-center mb-12">Cake Notes & Information</h2>
+            
+            <div class="max-w-4xl mx-auto">
+                <div class="note-card">
+                    <div class="note-header" onclick="toggleNote(this)">
+                        <h3 class="text-xl font-semibold bangla-font">কেকের ইতিহাস</h3>
+                        <i class="fas fa-chevron-down transition-transform"></i>
+                    </div>
+                    <div class="note-content">
+                        <p class="bangla-font">কেকের ইতিহাস অনেক পুরনো। প্রাচীন মিশরে মধু ও ফল দিয়ে মিষ্টি রুটি তৈরি করা হতো, যা আধুনিক কেকের পূর্বসূরি হিসেবে বিবেচিত হয়। মধ্যযুগে ইউরোপে কেক তৈরির প্রক্রিয়া আরও উন্নত হয় এবং বিভিন্ন উৎসবে কেকের ব্যবহার শুরু হয়। আজকাল কেক সব ধরনের উৎসবে একটি অপরিহার্য অংশ হয়ে দাঁড়িয়েছে।</p>
+                    </div>
+                </div>
+                
+                <div class="note-card">
+                    <div class="note-header" onclick="toggleNote(this)">
+                        <h3 class="text-xl font-semibold bangla-font">উপকরণ</h3>
+                        <i class="fas fa-chevron-down transition-transform"></i>
+                    </div>
+                    <div class="note-content">
+                        <p class="bangla-font">কেক তৈরির জন্য প্রয়োজনীয় উপকরণগুলো হলো: ময়দা, চিনি, ডিম, মাখন বা তেল, দুধ, বেকিং পাউডার, ভ্যানিলা এক্সট্র্যাক্ট এবং লবণ। বিভিন্ন ধরনের কেকের জন্য এই উপকরণগুলোর পরিমাণ এবং অতিরিক্ত উপকরণ ভিন্ন হতে পারে। ফ্রেশ ক্রিম, ফল, চকোলেট, নাটস ইত্যাদি দিয়ে কেক সাজানো যেতে পারে।</p>
+                    </div>
+                </div>
+                
+                <div class="note-card">
+                    <div class="note-header" onclick="toggleNote(this)">
+                        <h3 class="text-xl font-semibold bangla-font">সাজানোর টিপস</h3>
+                        <i class="fas fa-chevron-down transition-transform"></i>
+                    </div>
+                    <div class="note-content">
+                        <p class="bangla-font">কেক সুন্দরভাবে সাজানোর জন্য কিছু টিপস: কেক সম্পূর্ণ ঠাণ্ডা হওয়ার পর ফ্রস্টিং করুন। ফ্রস্টিং করার আগে কেকের উপরের স্তর সমান করে কেটে নিন। ফ্রেশ ফল, ফুল, চকোলেট চিপস, স্প্রিংকলস ইত্যাদি দিয়ে কেক সাজাতে পারেন। পাইপিং ব্যাগ ব্যবহার করে বিভিন্ন ডিজাইন তৈরি করতে পারেন। কেকের উপর মেসেজ লিখতে চাইলে ফন্ট নির্বাচন করে আগে অনুশীলন করে নিন।</p>
+                    </div>
+                </div>
+                
+                <div class="note-card">
+                    <div class="note-header" onclick="toggleNote(this)">
+                        <h3 class="text-xl font-semibold bangla-font">বিশেষ উৎসবের জন্য সাজানো কেক</h3>
+                        <i class="fas fa-chevron-down transition-transform"></i>
+                    </div>
+                    <div class="note-content">
+                        <p class="bangla-font">বিভিন্ন উৎসবের জন্য বিশেষ ধরনের কেক তৈরি করা হয়: জন্মদিনের জন্য বর্ণিল কেক যেখানে মোমবাতি ও জন্মদিনের মেসেজ থাকে। বিয়ের জন্য সাধারণত সাদা বা আইভরি রঙের বড় কেক যা ফুল ও মোটিফ দিয়ে সাজানো হয়। ঈদের জন্য চাঁদ, তারা বা ঈদ মোবারক লেখা কেক। বড়দিনের জন্য সান্তা ক্লজ, ক্রিসমাস ট্রি বা স্নোফ্লেক দিয়ে সাজানো কেক। পহেলা বৈশাখের জন্য লাল-সাদা রঙের কেক যা বাংলা নববর্ষের প্রতীক দিয়ে সজ্জিত।</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+    
+    <!-- Order Section -->
+    <section id="order" class="section">
+        <div class="container mx-auto px-6">
+            <h2 class="text-4xl font-bold text-center mb-12">Order Your Cake</h2>
+            
+            <div class="max-w-2xl mx-auto">
+                <div class="card p-8">
+                    <form id="order-form" onsubmit="submitOrder(event)">
+                        <div class="mb-6">
+                            <label class="block text-gray-700 font-semibold mb-2">Name *</label>
+                            <input type="text" id="name" class="form-input" placeholder="Enter your full name" required>
+                        </div>
+                        
+                        <div class="mb-6">
+                            <label class="block text-gray-700 font-semibold mb-2">Phone Number *</label>
+                            <input type="tel" id="phone" class="form-input" placeholder="Enter your phone number" required>
+                        </div>
+                        
+                        <div class="mb-6">
+                            <label class="block text-gray-700 font-semibold mb-2">Address *</label>
+                            <input type="text" id="address" class="form-input" placeholder="Enter your delivery address" required>
+                        </div>
+                        
+                        <div class="mb-6">
+                            <label class="block text-gray-700 font-semibold mb-2">Cake Type *</label>
+                            <select id="cake-type" class="form-input" required>
+                                <option value="">Select a cake</option>
+                                <option value="Birthday Special">Birthday Special</option>
+                                <option value="Anniversary Cake">Anniversary Cake</option>
+                                <option value="Premium Chocolate">Premium Chocolate</option>
+                                <option value="Custom Cake">Custom Cake</option>
+                                <option value="Chocolate Delight">Chocolate Delight</option>
+                                <option value="Strawberry Dream">Strawberry Dream</option>
+                                <option value="Vanilla Bliss">Vanilla Bliss</option>
+                                <option value="Red Velvet">Red Velvet</option>
+                                <option value="Fruit Paradise">Fruit Paradise</option>
+                                <option value="Caramel Crunch">Caramel Crunch</option>
+                            </select>
+                        </div>
+                        
+                        <div class="mb-6">
+                            <label class="block text-gray-700 font-semibold mb-2">Size *</label>
+                            <select id="size" class="form-input" required>
+                                <option value="">Select size</option>
+                                <option value="Small (6") - ৳ 800">Small (6") - ৳ 800</option>
+                                <option value="Medium (8") - ৳ 1200">Medium (8") - ৳ 1200</option>
+                                <option value="Large (10") - ৳ 1800">Large (10") - ৳ 1800</option>
+                            </select>
+                        </div>
+                        
+                        <div class="mb-6">
+                            <label class="block text-gray-700 font-semibold mb-2">Special Instructions</label>
+                            <textarea id="instructions" class="form-input" rows="4" placeholder="Any special requests or cake message..."></textarea>
+                        </div>
+                        
+                        <div class="mb-6">
+                            <label class="block text-gray-700 font-semibold mb-2">Delivery Date *</label>
+                            <input type="date" id="delivery-date" class="form-input" required>
+                        </div>
+                        
+                        <div class="mb-6">
+                            <label class="block text-gray-700 font-semibold mb-2">Delivery Time *</label>
+                            <select id="delivery-time" class="form-input" required>
+                                <option value="">Select time</option>
+                                <option value="Morning (9 AM - 12 PM)">Morning (9 AM - 12 PM)</option>
+                                <option value="Afternoon (12 PM - 4 PM)">Afternoon (12 PM - 4 PM)</option>
+                                <option value="Evening (4 PM - 8 PM)">Evening (4 PM - 8 PM)</option>
+                            </select>
+                        </div>
+                        
+                        <button type="submit" class="btn-primary w-full">
+                            <i class="fab fa-telegram-plane mr-2"></i>
+                            Place Order via Telegram
+                        </button>
+                    </form>
+                    
+                    <div id="order-loader" class="loader hidden"></div>
+                </div>
+            </div>
+        </div>
+    </section>
+    
+    <!-- About/Contact Section -->
+    <section id="about" class="section">
+        <div class="particles">
+            <!-- Particles will be generated by JavaScript -->
+        </div>
+        
+        <div class="container mx-auto px-6">
+            <h2 class="text-4xl font-bold text-center mb-12">About BARAKA CAKE</h2>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-12">
+                <div>
+                    <h3 class="text-2xl font-semibold mb-4">Our Story</h3>
+                    <p class="mb-4">BARAKA CAKE started as a small home bakery with a passion for creating delicious, beautiful cakes for special occasions. Over the years, we've grown into a premium cake shop known for our quality ingredients and innovative designs.</p>
+                    <p class="mb-4">We believe that every celebration deserves a special cake, and we take pride in creating cakes that not only taste amazing but also look stunning. Our team of skilled bakers and decorators work together to bring your cake dreams to life.</p>
+                    <p>Whether you're celebrating a birthday, anniversary, wedding, or any special occasion, BARAKA CAKE has the perfect cake for you.</p>
+                </div>
+                
+                <div>
+                    <h3 class="text-2xl font-semibold mb-4">Contact Us</h3>
+                    <div class="bg-white bg-opacity-80 rounded-lg p-6">
+                        <div class="mb-4 flex items-center">
+                            <i class="fas fa-map-marker-alt text-pink-500 mr-3"></i>
+                            <p>Dhaka</p>
+                        </div>
+                        <div class="mb-4 flex items-center">
+                            <i class="fas fa-phone text-pink-500 mr-3"></i>
+                            <p>01754373292</p>
+                        </div>
+                        <div class="mb-4 flex items-center">
+                            <i class="fas fa-envelope text-pink-500 mr-3"></i>
+                            <p>sawaiba07@gmail.com</p>
+                        </div>
+                        <div class="mb-4 flex items-center">
+                            <i class="fas fa-clock text-pink-500 mr-3"></i>
+                            <p>Mon-Sat: 9AM-8PM, Sunday: 10AM-6PM</p>
+                        </div>
+                        
+                        <div class="flex space-x-4 mt-6">
+                            <a href="#" class="text-pink-500 hover:text-pink-700">
+                                <i class="fab fa-facebook-f text-xl"></i>
+                            </a>
+                            <a href="#" class="text-pink-500 hover:text-pink-700">
+                                <i class="fab fa-instagram text-xl"></i>
+                            </a>
+                            <a href="#" class="text-pink-500 hover:text-pink-700">
+                                <i class="fab fa-twitter text-xl"></i>
+                            </a>
+                            <a href="#" class="text-pink-500 hover:text-pink-700">
+                                <i class="fab fa-whatsapp text-xl"></i>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="mt-12">
+                <h3 class="text-2xl font-semibold mb-4 text-center">Find Us</h3>
+                <div class="bg-white bg-opacity-80 rounded-lg overflow-hidden" style="height: 400px;">
+                    <iframe src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3651.897887447726!2d90.42387931498248!3d23.748666284587!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3755b8b7b5b5b5b5%3A0x5b5b5b5b5b5b5b5b!2sDhaka!5e0!3m2!1sen!2sbd!4v1629123456789!5m2!1sen!2sbd" width="100%" height="100%" style="border:0;" allowfullscreen="" loading="lazy"></iframe>
+                </div>
+            </div>
+        </div>
+    </section>
+    
+    <!-- Footer -->
+    <footer class="bg-gray-800 text-white py-8">
+        <div class="container mx-auto px-6">
+            <div class="flex flex-col md:flex-row justify-between items-center">
+                <div class="mb-4 md:mb-0">
+                    <div class="logo text-2xl mb-2">BARAKA CAKE</div>
+                    <p>© 2023 BARAKA CAKE. All rights reserved.</p>
+                </div>
+                <div class="flex space-x-6">
+                    <a href="#home" class="hover:text-pink-400 transition-colors">Home</a>
+                    <a href="#gallery" class="hover:text-pink-400 transition-colors">Gallery</a>
+                    <a href="#notes" class="hover:text-pink-400 transition-colors">Cake Notes</a>
+                    <a href="#about" class="hover:text-pink-400 transition-colors">About</a>
+                    <a href="#order" class="hover:text-pink-400 transition-colors">Order Now</a>
+                </div>
+            </div>
+        </div>
+    </footer>
+    
+    <script>
+        // Initialize Three.js scene for home page
+        function initThreeJS() {
+            const container = document.getElementById('canvas-container');
+            if (!container) return;
+            
+            const scene = new THREE.Scene();
+            const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+            const renderer = new THREE.WebGLRenderer({ alpha: true });
+            
+            renderer.setSize(window.innerWidth, window.innerHeight);
+            container.appendChild(renderer.domElement);
+            
+            // Add lights
+            const ambientLight = new THREE.AmbientLight(0xffffff, 0.6);
+            scene.add(ambientLight);
+            
+            const directionalLight = new THREE.DirectionalLight(0xffffff, 0.8);
+            directionalLight.position.set(10, 10, 5);
+            scene.add(directionalLight);
+            
+            // Create cake geometry (simplified)
+            const cakeGeometry = new THREE.CylinderGeometry(3, 3, 1, 32);
+            const cakeMaterial = new THREE.MeshPhongMaterial({ color: 0xffd6e0 });
+            const cake = new THREE.Mesh(cakeGeometry, cakeMaterial);
+            scene.add(cake);
+            
+            // Add frosting layer
+            const frostingGeometry = new THREE.CylinderGeometry(3.2, 3.2, 0.3, 32);
+            const frostingMaterial = new THREE.MeshPhongMaterial({ color: 0xffffff });
+            const frosting = new THREE.Mesh(frostingGeometry, frostingMaterial);
+            frosting.position.y = 0.65;
+            scene.add(frosting);
+            
+            // Add cherry on top
+            const cherryGeometry = new THREE.SphereGeometry(0.3, 32, 32);
+            const cherryMaterial = new THREE.MeshPhongMaterial({ color: 0xff0000 });
+            const cherry = new THREE.Mesh(cherryGeometry, cherryMaterial);
+            cherry.position.y = 1.2;
+            scene.add(cherry);
+            
+            camera.position.z = 8;
+            
+            // Animation
+            function animate() {
+                requestAnimationFrame(animate);
+                
+                cake.rotation.y += 0.005;
+                frosting.rotation.y += 0.005;
+                cherry.rotation.y += 0.01;
+                
+                renderer.render(scene, camera);
+            }
+            
+            animate();
+            
+            // Handle window resize
+            window.addEventListener('resize', () => {
+                camera.aspect = window.innerWidth / window.innerHeight;
+                camera.updateProjectionMatrix();
+                renderer.setSize(window.innerWidth, window.innerHeight);
+            });
+        }
+        
+        // Generate particles for about section
+        function generateParticles() {
+            const particlesContainer = document.querySelector('.particles');
+            if (!particlesContainer) return;
+            
+            for (let i = 0; i < 30; i++) {
+                const particle = document.createElement('div');
+                particle.classList.add('particle');
+                
+                // Random size
+                const size = Math.random() * 10 + 5;
+                particle.style.width = `${size}px`;
+                particle.style.height = `${size}px`;
+                
+                // Random position
+                particle.style.left = `${Math.random() * 100}%`;
+                
+                // Random animation delay
+                particle.style.animationDelay = `${Math.random() * 10}s`;
+                
+                // Random animation duration
+                particle.style.animationDuration = `${Math.random() * 10 + 10}s`;
+                
+                particlesContainer.appendChild(particle);
+            }
+        }
+        
+        // Toggle mobile menu
+        document.getElementById('mobile-menu-btn').addEventListener('click', function() {
+            const mobileMenu = document.getElementById('mobile-menu');
+            mobileMenu.classList.toggle('hidden');
+        });
+        
+        // Smooth scroll to section
+        function scrollToSection(sectionId) {
+            const section = document.getElementById(sectionId);
+            if (section) {
+                section.scrollIntoView({ behavior: 'smooth' });
+            }
+        }
+        
+        // Handle navigation links
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function(e) {
+                e.preventDefault();
+                const targetId = this.getAttribute('href').substring(1);
+                scrollToSection(targetId);
+                
+                // Close mobile menu if open
+                const mobileMenu = document.getElementById('mobile-menu');
+                if (!mobileMenu.classList.contains('hidden')) {
+                    mobileMenu.classList.add('hidden');
+                }
+            });
+        });
+        
+        // Toggle note cards
+        function toggleNote(header) {
+            const content = header.nextElementSibling;
+            const icon = header.querySelector('i');
+            
+            content.classList.toggle('expanded');
+            icon.style.transform = content.classList.contains('expanded') ? 'rotate(180deg)' : 'rotate(0)';
+        }
+        
+        // Open cake details modal
+        function openCakeDetails(cakeName) {
+            const modal = document.getElementById('cake-details-modal');
+            const cakeNameElement = document.getElementById('cake-name');
+            
+            cakeNameElement.textContent = cakeName;
+            modal.classList.remove('hidden');
+            document.body.style.overflow = 'hidden';
+        }
+        
+        // Close cake details modal
+        function closeCakeDetails() {
+            const modal = document.getElementById('cake-details-modal');
+            modal.classList.add('hidden');
+            document.body.style.overflow = 'auto';
+        }
+        
+        // Select size option
+        function selectSize(element) {
+            document.querySelectorAll('.size-option').forEach(option => {
+                option.classList.remove('selected');
+            });
+            element.classList.add('selected');
+            
+            // Update price
+            const price = element.getAttribute('data-price');
+            document.querySelector('.price-display').textContent = `৳ ${price}`;
+        }
+        
+        // Select color option
+        function selectColor(element) {
+            document.querySelectorAll('.color-option').forEach(option => {
+                option.classList.remove('selected');
+            });
+            element.classList.add('selected');
+        }
+        
+        // Toggle topping selection
+        function toggleTopping(element) {
+            element.classList.toggle('selected');
+        }
+        
+        // Submit order form and redirect to Telegram
+        function submitOrder(event) {
+            event.preventDefault();
+            
+            // Show loader
+            document.getElementById('order-loader').classList.remove('hidden');
+            
+            // Collect form data
+            const name = document.getElementById('name').value;
+            const phone = document.getElementById('phone').value;
+            const address = document.getElementById('address').value;
+            const cakeType = document.getElementById('cake-type').value;
+            const size = document.getElementById('size').value;
+            const instructions = document.getElementById('instructions').value;
+            const deliveryDate = document.getElementById('delivery-date').value;
+            const deliveryTime = document.getElementById('delivery-time').value;
+            
+            // Format the message for Telegram
+            let message = `🎂 *NEW CAKE ORDER* 🎂%0A%0A`;
+            message += `📋 *Order Details:*%0A`;
+            message += `━━━━━━━━━━━━━━━━━━%0A`;
+            message += `👤 *Name:* ${name}%0A`;
+            message += `📱 *Phone:* ${phone}%0A`;
+            message += `📍 *Address:* ${address}%0A`;
+            message += `🎂 *Cake Type:* ${cakeType}%0A`;
+            message += `📏 *Size:* ${size}%0A`;
+            
+            if (instructions) {
+                message += `📝 *Special Instructions:* ${instructions}%0A`;
+            }
+            
+            message += `📅 *Delivery Date:* ${deliveryDate}%0A`;
+            message += `⏰ *Delivery Time:* ${deliveryTime}%0A`;
+            message += `━━━━━━━━━━━━━━━━━━%0A`;
+            message += `🏪 *BARAKA CAKE*%0A`;
+            message += `📞 *Contact:* 01754373292%0A`;
+            message += `📧 *Email:* sawaiba07@gmail.com`;
+            
+            // Show notification
+            const notification = document.getElementById('notification');
+            notification.classList.add('show');
+            
+            // Simulate processing delay
+            setTimeout(() => {
+                // Hide loader
+                document.getElementById('order-loader').classList.add('hidden');
+                
+                // Create Telegram URL with the message
+                const telegramUrl = `https://t.me/share/url?url=&text=${message}`;
+                
+                // Open Telegram in a new tab
+                window.open(telegramUrl, '_blank');
+                
+                // Reset form
+                document.getElementById('order-form').reset();
+                
+                // Hide notification after 3 seconds
+                setTimeout(() => {
+                    notification.classList.remove('show');
+                }, 3000);
+            }, 1500);
+        }
+        
+        // Initialize animations on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            initThreeJS();
+            generateParticles();
+            
+            // Add scroll animations
+            gsap.registerPlugin(ScrollTrigger);
+            
+            // Animate elements on scroll
+            gsap.utils.toArray('.card').forEach(card => {
+                gsap.from(card, {
+                    scrollTrigger: {
+                        trigger: card,
+                        start: 'top 80%',
+                        toggleActions: 'play none none reverse'
+                    },
+                    y: 50,
+                    opacity: 0,
+                    duration: 0.8,
+                    ease: 'power2.out'
+                });
+            });
+            
+            // Animate gallery items
+            gsap.utils.toArray('.gallery-item').forEach((item, index) => {
+                gsap.from(item, {
+                    scrollTrigger: {
+                        trigger: item,
+                        start: 'top 80%',
+                        toggleActions: 'play none none reverse'
+                    },
+                    scale: 0.8,
+                    opacity: 0,
+                    duration: 0.6,
+                    delay: index * 0.1,
+                    ease: 'back.out(1.7)'
+                });
+            });
+            
+            // Animate note cards
+            gsap.utils.toArray('.note-card').forEach((card, index) => {
+                gsap.from(card, {
+                    scrollTrigger: {
+                        trigger: card,
+                        start: 'top 80%',
+                        toggleActions: 'play none none reverse'
+                    },
+                    x: -50,
+                    opacity: 0,
+                    duration: 0.6,
+                    delay: index * 0.1,
+                    ease: 'power2.out'
+                });
+            });
+        });
+    </script>
+</body>
+</html>
